@@ -14,7 +14,7 @@
       --text-secondary: #718096;
       --border-color: #e2e8f0;
       --shadow: 0 4px 12px rgba(0,0,0,0.06);
-      --shadow-hover: 0 6px 16px rgba(0,0,0,0.1);
+      --shadow-hover: 0 6px 16px rgba(0,0,0,0.12);
       --priority-low: #48bb78;
       --priority-medium: #ed8936;
       --priority-high: #e53e3e;
@@ -28,8 +28,8 @@
         --text-primary: #e2e8f0;
         --text-secondary: #a0aec0;
         --border-color: #4a5568;
-        --shadow: 0 4px 12px rgba(0,0,0,0.2);
-        --shadow-hover: 0 6px 16px rgba(0,0,0,0.3);
+        --shadow: 0 4px 12px rgba(0,0,0,0.25);
+        --shadow-hover: 0 6px 16px rgba(0,0,0,0.35);
       }
     }
 
@@ -162,16 +162,24 @@
       background: var(--bg-card);
       border-radius: 16px;
       padding: 20px;
-      box-shadow: var(--shadow);
       position: relative;
       word-break: break-word;
-      transition: transform 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94), box-shadow 0.25s;
+      transition: all 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94);
       cursor: pointer;
+      box-shadow: var(--shadow);
+      border-left: 4px solid #cbd5e0; /* 默认灰色边框 */
     }
 
+    /* 优先级左侧色条 */
+    .note-card.priority-low { border-left-color: var(--priority-low); }
+    .note-card.priority-medium { border-left-color: var(--priority-medium); }
+    .note-card.priority-high { border-left-color: var(--priority-high); }
+
+    /* 完成状态样式 */
     .note-card.completed {
       background: var(--bg-card-completed);
-      opacity: 0.92;
+      opacity: 0.95;
+      border-left-color: #a0aec0 !important;
     }
 
     .note-card:hover {
@@ -179,34 +187,17 @@
       box-shadow: var(--shadow-hover);
     }
 
-    .note-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      margin-bottom: 12px;
-    }
-
-    .priority-indicator {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      margin-top: 4px;
-    }
-
-    .priority-high { background: var(--priority-high); }
-    .priority-medium { background: var(--priority-medium); }
-    .priority-low { background: var(--priority-low); }
-
     .note-text {
       white-space: pre-wrap;
       line-height: 1.6;
       font-size: 1.05rem;
       margin-bottom: 14px;
+      transition: color 0.2s;
     }
 
     .completed .note-text {
       text-decoration: line-through;
-      color: var(--text-secondary);
+      color: var(--text-secondary) !important;
     }
 
     .note-meta {
@@ -224,11 +215,11 @@
       right: 12px;
       background: none;
       border: none;
-      font-size: 1.3rem;
+      font-size: 1.4rem;
       color: var(--text-secondary);
       cursor: pointer;
       opacity: 0;
-      transition: opacity 0.2s, color 0.2s;
+      transition: opacity 0.25s, color 0.2s, transform 0.2s;
       width: 28px;
       height: 28px;
       display: flex;
@@ -239,11 +230,12 @@
 
     .note-card:hover .delete-btn {
       opacity: 1;
+      transform: scale(1.1);
     }
 
     .delete-btn:hover {
       color: var(--priority-high);
-      background: rgba(229, 62, 62, 0.1);
+      background: rgba(229, 62, 62, 0.12);
     }
 
     #fullscreenAlert {
@@ -253,7 +245,7 @@
       left: 0;
       width: 100vw;
       height: 100vh;
-      background: rgba(0,0,0,0.85);
+      background: rgba(0,0,0,0.88);
       z-index: 10000;
       justify-content: center;
       align-items: center;
@@ -270,7 +262,7 @@
       border-radius: 20px;
       max-width: 90vw;
       width: 520px;
-      box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.35);
     }
 
     #alertTitle {
@@ -510,21 +502,19 @@
     const container = document.getElementById('notesContainer');
     container.innerHTML = '';
 
-    // 将未完成的放前面，已完成的放后面
     const incompleteNotes = notes.filter(note => !note.completed);
     const completedNotes = notes.filter(note => note.completed);
     const sortedNotes = [...incompleteNotes, ...completedNotes];
 
     sortedNotes.forEach(note => {
       const card = document.createElement('div');
-      card.className = `note-card ${note.completed ? 'completed' : ''}`;
-      
+      // 添加优先级类名用于左侧色条
       const priorityClass = 
         note.priority === 'high' ? 'priority-high' :
         note.priority === 'medium' ? 'priority-medium' : 'priority-low';
-
-      const priorityDot = `<div class="priority-indicator ${priorityClass}"></div>`;
-
+      
+      card.className = `note-card ${note.completed ? 'completed' : ''} ${priorityClass}`;
+      
       const createdAtStr = formatFullDateTime(note.createdAt);
       const completedAtStr = note.completedAt ? formatFullDateTime(note.completedAt) : '';
 
@@ -538,9 +528,6 @@
 
       card.innerHTML = `
         <button class="delete-btn" onclick="event.stopPropagation(); deleteNote(${note.id})">×</button>
-        <div class="note-header">
-          ${priorityDot}
-        </div>
         <div class="note-text">${note.text}</div>
         <div class="note-meta">
           ${metaHtml}
