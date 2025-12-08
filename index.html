@@ -3,830 +3,676 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>📝 工作便签 Pro</title>
+  <title>📝 便签</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📌</text></svg>">
   <style>
+    /* ===== 全局变量 & 深色模式支持 ===== */
+    :root {
+      --bg-primary: #f9fbfd;
+      --bg-card: #ffffff;
+      --text-primary: #2d3748;
+      --text-secondary: #718096;
+      --border-color: #e2e8f0;
+      --shadow: 0 4px 12px rgba(0,0,0,0.06);
+      --shadow-hover: 0 6px 16px rgba(0,0,0,0.1);
+      --success: #48bb78;
+      --warning: #ed8936;
+      --danger: #e53e3e;
+      --info: #3182ce;
+      --priority-low: #48bb78;
+      --priority-medium: #ed8936;
+      --priority-high: #e53e3e;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-primary: #1a202c;
+        --bg-card: #2d3748;
+        --text-primary: #e2e8f0;
+        --text-secondary: #a0aec0;
+        --border-color: #4a5568;
+        --shadow: 0 4px 12px rgba(0,0,0,0.2);
+        --shadow-hover: 0 6px 16px rgba(0,0,0,0.3);
+      }
+    }
+
     * {
       margin: 0;
       padding: 0;
       box-sizing: border-box;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-    }
-
-    :root {
-      --bg-primary: #f8fafc;
-      --card-bg: rgba(255, 255, 255, 0.92);
-      --card-backdrop: blur(10px);
-      --shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
-      --border-radius: 16px;
-      --text-primary: #1e293b;
-      --text-secondary: #64748b;
-      --accent-red: #ef4444;
-      --accent-green: #10b981;
-      --accent-blue: #3b82f6;
-      --priority-high: #fecaca;
-      --priority-medium: #fef3c7;
-      --priority-low: #dbeafe;
-      --completed-bg: #f0fdf4;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
     }
 
     body {
-      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+      background: var(--bg-primary);
       min-height: 100vh;
-      padding: 20px 16px;
+      padding: 24px;
       color: var(--text-primary);
-      line-height: 1.6;
+      transition: background 0.3s ease;
     }
 
     header {
       text-align: center;
-      margin-bottom: 24px;
+      margin-bottom: 28px;
     }
 
     h1 {
-      font-size: 28px;
+      font-size: 2.4rem;
       font-weight: 700;
-      background: linear-gradient(90deg, #1e40af, #0ea5e9);
+      background: linear-gradient(135deg, #4299e1, #38b2ac);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
     }
 
     .subtitle {
       color: var(--text-secondary);
-      font-size: 14px;
+      font-size: 1.05rem;
     }
 
-    /* ============ 控制栏 ============ */
-    .controls {
-      display: flex;
-      justify-content: center;
-      gap: 10px;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-    }
-
-    .filter-btn {
-      background: white;
-      border: 1px solid #cbd5e1;
-      padding: 6px 14px;
-      border-radius: 30px;
-      cursor: pointer;
-      font-size: 13px;
-      transition: all 0.2s ease;
-      color: var(--text-secondary);
-      white-space: nowrap;
-    }
-
-    .filter-btn.active, .filter-btn:hover {
-      background: var(--accent-blue);
-      color: white;
-      border-color: var(--accent-blue);
-    }
-
-    /* ============ 清理按钮 ============ */
-    #clearCompletedBtn {
-      background: #fef2f2;
-      color: #dc2626;
-      border: 1px solid #fecaca;
-      padding: 6px 16px;
-      border-radius: 30px;
-      font-size: 13px;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    #clearCompletedBtn:hover {
-      background: #fee2e2;
-    }
-
-    /* ============ 添加区域 ============ */
     .add-area {
-      max-width: 600px;
-      margin: 0 auto 28px;
-      background: var(--card-bg);
-      backdrop-filter: var(--card-backdrop);
-      border-radius: var(--border-radius);
-      padding: 20px;
+      background: var(--bg-card);
+      padding: 24px;
+      border-radius: 16px;
       box-shadow: var(--shadow);
-      border: 1px solid rgba(226, 232, 240, 0.6);
+      margin-bottom: 28px;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+      transition: transform 0.2s, box-shadow 0.2s;
     }
 
-    textarea {
+    .add-area:hover {
+      box-shadow: var(--shadow-hover);
+    }
+
+    #newNote {
       width: 100%;
       min-height: 90px;
-      padding: 12px;
-      border: 1px solid #e2e8f0;
+      padding: 14px;
+      border: 1px solid var(--border-color);
       border-radius: 12px;
       resize: vertical;
-      font-size: 15px;
-      outline: none;
-      background: white;
-      margin-bottom: 14px;
+      font-size: 1.05rem;
+      background: transparent;
+      color: var(--text-primary);
+      margin-bottom: 16px;
       transition: border-color 0.2s;
     }
 
-    textarea:focus {
-      border-color: var(--accent-blue);
-      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+    #newNote:focus {
+      outline: none;
+      border-color: #4299e1;
+      box-shadow: 0 0 0 2px rgba(66, 153, 225, 0.2);
     }
 
     .form-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr 110px;
-      gap: 10px;
-      margin-bottom: 14px;
+      display: flex;
+      gap: 12px;
+      margin-bottom: 16px;
     }
 
-    select, input {
-      padding: 9px 10px;
-      border: 1px solid #e2e8f0;
+    .form-row input,
+    .form-row select {
+      flex: 1;
+      padding: 10px 12px;
+      border: 1px solid var(--border-color);
       border-radius: 10px;
-      font-size: 14px;
-      background: white;
+      font-size: 1rem;
+      background: transparent;
+      color: var(--text-primary);
+      transition: border-color 0.2s;
     }
 
-    select:focus, input:focus {
+    .form-row input:focus,
+    .form-row select:focus {
       outline: none;
-      border-color: var(--accent-blue);
+      border-color: #4299e1;
     }
 
     .add-btn {
-      background: linear-gradient(135deg, var(--accent-blue), #0ea5e9);
+      width: 100%;
+      padding: 13px;
+      background: linear-gradient(135deg, #3182ce, #4299e1);
       color: white;
       border: none;
-      padding: 12px;
       border-radius: 12px;
-      font-size: 16px;
+      font-size: 1.1rem;
       font-weight: 600;
       cursor: pointer;
-      transition: transform 0.2s, opacity 0.2s;
-      width: 100%;
+      transition: opacity 0.2s, transform 0.15s;
     }
 
     .add-btn:hover {
+      opacity: 0.92;
       transform: translateY(-2px);
-      opacity: 0.95;
     }
 
-    /* ============ 便签容器 ============ */
+    .add-btn:active {
+      transform: translateY(0);
+    }
+
     .notes-container {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-      gap: 22px;
-      max-width: 1100px;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 24px;
+      max-width: 1200px;
       margin: 0 auto;
     }
 
-    .note {
-      background: var(--card-bg);
-      backdrop-filter: var(--card-backdrop);
-      border-radius: var(--border-radius);
-      padding: 20px 20px 20px 56px;
+    .note-card {
+      background: var(--bg-card);
+      border-radius: 16px;
+      padding: 20px;
       box-shadow: var(--shadow);
       position: relative;
-      border: 1px solid rgba(226, 232, 240, 0.6);
-      transition: transform 0.3s, box-shadow 0.3s;
+      word-break: break-word;
+      transition: transform 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94), box-shadow 0.25s;
       cursor: pointer;
     }
 
-    .note:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+    .note-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-hover);
     }
 
-    .note.completed {
-      background: var(--completed-bg);
-      opacity: 0.9;
+    .note-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
     }
 
-    .note.completed .note-content {
-      text-decoration: line-through;
-      color: #94a3b8;
-    }
-
-    .priority-badge {
-      position: absolute;
-      top: 16px;
-      right: 16px;
-      width: 18px;
-      height: 18px;
+    .priority-indicator {
+      width: 10px;
+      height: 10px;
       border-radius: 50%;
-      background: var(--priority-high);
+      margin-top: 4px;
     }
 
+    .priority-high { background: var(--priority-high); }
     .priority-medium { background: var(--priority-medium); }
     .priority-low { background: var(--priority-low); }
 
-    .note-checkbox {
-      position: absolute;
-      left: 16px;
-      top: 18px;
-      width: 22px;
-      height: 22px;
-      border: 2px solid var(--accent-blue);
-      border-radius: 6px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: white;
+    .note-text {
+      white-space: pre-wrap;
+      line-height: 1.6;
+      font-size: 1.05rem;
+      margin-bottom: 14px;
       transition: all 0.2s;
     }
 
-    .note-checkbox.checked {
-      background: var(--accent-green);
-      border-color: var(--accent-green);
-    }
-
-    .note-checkbox.checked::after {
-      content: "✓";
-      color: white;
-      font-size: 12px;
-      font-weight: bold;
-    }
-
-    .note-content {
-      font-size: 15px;
-      white-space: pre-wrap;
-      word-break: break-word;
-      margin-bottom: 10px;
+    .completed .note-text {
+      text-decoration: line-through;
+      opacity: 0.75;
     }
 
     .note-meta {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
+      font-size: 0.875rem;
       color: var(--text-secondary);
-      margin-top: 8px;
-    }
-
-    .note-tag {
-      background: #dbeafe;
-      color: var(--accent-blue);
-      padding: 2px 7px;
-      border-radius: 10px;
-      font-weight: 600;
-    }
-
-    .note-time {
-      color: var(--accent-red);
-      font-weight: 600;
-    }
-
-    .note-actions {
-      position: absolute;
-      top: 14px;
-      right: 40px;
       display: flex;
-      gap: 6px;
-      opacity: 0;
-      transition: opacity 0.2s;
+      flex-direction: column;
+      gap: 5px;
+      line-height: 1.4;
     }
 
-    .note:hover .note-actions {
-      opacity: 1;
-    }
-
-    .edit-btn, .del-btn {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
+    .delete-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: none;
       border: none;
+      font-size: 1.3rem;
+      color: var(--text-secondary);
       cursor: pointer;
-      font-size: 12px;
+      opacity: 0;
+      transition: opacity 0.2s, color 0.2s;
+      width: 28px;
+      height: 28px;
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: background 0.2s;
+      border-radius: 50%;
     }
 
-    .edit-btn {
-      background: #f1f1f1;
-      color: #4b5563;
+    .note-card:hover .delete-btn {
+      opacity: 1;
     }
 
-    .edit-btn:hover {
-      background: #e5e7eb;
+    .delete-btn:hover {
+      color: var(--danger);
+      background: rgba(229, 62, 62, 0.1);
     }
 
-    .del-btn {
-      background: #fee2e2;
-      color: #ef4444;
-    }
-
-    .del-btn:hover {
-      background: #fecaca;
-    }
-
-    .empty {
-      text-align: center;
-      color: var(--text-secondary);
-      grid-column: 1 / -1;
-      padding: 50px 20px;
-      font-size: 16px;
-    }
-
-    /* ============ 全屏提醒 ============ */
     #fullscreenAlert {
+      display: none;
       position: fixed;
       top: 0;
       left: 0;
       width: 100vw;
       height: 100vh;
-      background: rgba(0, 0, 0, 0.92);
-      display: none;
+      background: rgba(0,0,0,0.85);
+      z-index: 10000;
       justify-content: center;
       align-items: center;
-      z-index: 9999;
       flex-direction: column;
+      color: white;
+      text-align: center;
+      padding: 20px;
     }
 
     #alertContent {
-      background: white;
-      padding: 40px 30px;
+      background: var(--bg-card);
+      color: var(--text-primary);
+      padding: 32px;
       border-radius: 20px;
-      text-align: center;
-      max-width: 90%;
-      width: 500px;
-      animation: float 1s infinite alternate ease-in-out;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.35);
-    }
-
-    @keyframes float {
-      from { transform: translateY(0) scale(1); }
-      to { transform: translateY(-8px) scale(1.01); }
+      max-width: 90vw;
+      width: 520px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.3);
     }
 
     #alertTitle {
-      font-size: 28px;
-      color: var(--accent-red);
-      margin-bottom: 20px;
-      font-weight: 800;
+      font-size: 2rem;
+      margin-bottom: 18px;
+      color: var(--danger);
+      font-weight: 700;
     }
 
     #alertMessage {
-      font-size: 18px;
-      line-height: 1.6;
-      margin-bottom: 22px;
-      word-break: break-word;
-      color: var(--text-primary);
+      font-size: 1.25rem;
+      margin-bottom: 14px;
+      white-space: pre-wrap;
+      line-height: 1.5;
     }
 
     #alertMeta {
-      font-size: 14px;
+      font-size: 1rem;
       color: var(--text-secondary);
-      margin-bottom: 20px;
-      font-style: italic;
+      margin-bottom: 18px;
     }
 
     #alertCountdown {
-      font-size: 15px;
-      color: #94a3b8;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
+      color: var(--text-secondary);
+      font-size: 1rem;
     }
 
     #closeAlertBtn {
-      background: linear-gradient(135deg, var(--accent-green), #059669);
+      padding: 11px 28px;
+      background: linear-gradient(135deg, #3182ce, #4299e1);
       color: white;
       border: none;
-      padding: 12px 36px;
-      font-size: 17px;
+      border-radius: 12px;
+      font-size: 1.1rem;
       font-weight: 600;
-      border-radius: 50px;
       cursor: pointer;
-      transition: transform 0.2s, box-shadow 0.2s;
+      transition: opacity 0.2s;
     }
 
     #closeAlertBtn:hover {
-      transform: scale(1.04);
-      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+      opacity: 0.92;
     }
 
+    #clearCompletedBtn {
+      background: var(--danger);
+      color: white;
+      border: none;
+      padding: 8px 20px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: background 0.2s, transform 0.15s;
+      margin: 0 auto 24px;
+      display: block;
+    }
+
+    #clearCompletedBtn:hover {
+      background: #c53030;
+      transform: scale(1.03);
+    }
+
+    /* 响应式优化 */
     @media (max-width: 600px) {
       .form-row {
-        grid-template-columns: 1fr;
+        flex-direction: column;
       }
-      .notes-container {
-        grid-template-columns: 1fr;
+      h1 {
+        font-size: 2rem;
       }
-      #alertContent {
-        padding: 30px 20px;
-        width: 95%;
+      .add-area {
+        padding: 20px;
       }
-      h1 { font-size: 24px; }
     }
   </style>
 </head>
 <body>
 
-  <header>
-    <h1>📝 工作便签 Pro</h1>
-    <p class="subtitle">全屏强提醒 · 标签分类 · 优先级 · 本地保存</p>
-  </header>
+<header>
+  <h1>📝 便签</h1>
+  <p class="subtitle">闫小七自用</p>
+</header>
 
-  <div class="controls">
-    <button class="filter-btn active" data-filter="all">全部</button>
-    <button class="filter-btn" data-filter="work">工作</button>
-    <button class="filter-btn" data-filter="study">学习</button>
-    <button class="filter-btn" data-filter="personal">个人</button>
-    <button class="filter-btn" data-filter="urgent">紧急</button>
-  </div>
+<button id="clearCompletedBtn" onclick="clearCompletedNotes()">🧹 清除已完成</button>
 
-  <!-- 新增：一键清理已完成 -->
-  <div style="text-align: center; margin: 8px 0;">
-    <button id="clearCompletedBtn" onclick="clearCompletedNotes()">🧹 清除所有已完成</button>
-  </div>
-
-  <div class="add-area">
-    <textarea id="newNote" placeholder="写下你的想法或任务...（支持换行）"></textarea>
-    
-    <div class="form-row">
-      <input type="date" id="remindDate" />
-      <input type="time" id="remindTime" />
-      <select id="priority">
-        <option value="low">低</option>
-        <option value="medium" selected>中</option>
-        <option value="high">高</option>
-      </select>
-    </div>
-
-    <select id="tag" style="width:100%; margin-bottom:10px;">
-      <option value="">无标签</option>
-      <option value="work">工作</option>
-      <option value="study">学习</option>
-      <option value="personal">个人</option>
-      <option value="urgent">紧急</option>
+<div class="add-area">
+  <textarea id="newNote" placeholder="写下你的任务或想法...（支持换行）"></textarea>
+  
+  <div class="form-row">
+    <input type="date" id="remindDate" />
+    <input type="time" id="remindTime" />
+    <select id="priority">
+      <option value="low">低</option>
+      <option value="medium" selected>中</option>
+      <option value="high">高</option>
     </select>
-
-    <button class="add-btn" onclick="addNote()">✨ 添加便签</button>
   </div>
 
-  <div class="notes-container" id="notesContainer"></div>
+  <button class="add-btn" onclick="addNote()">✨ 添加便签</button>
+</div>
 
-  <!-- 全屏提醒 -->
-  <div id="fullscreenAlert">
-    <div id="alertContent">
-      <div id="alertTitle">⏰ 重要提醒！</div>
-      <div id="alertMessage">加载中...</div>
-      <div id="alertMeta"></div>
-      <div id="alertCountdown">5 秒后自动关闭</div>
-      <button id="closeAlertBtn" onclick="closeFullscreenAlert()">好的，收到</button>
-    </div>
+<div class="notes-container" id="notesContainer"></div>
+
+<div id="fullscreenAlert">
+  <div id="alertContent">
+    <div id="alertTitle">⏰ 重要提醒！</div>
+    <div id="alertMessage">加载中...</div>
+    <div id="alertMeta"></div>
+    <div id="alertCountdown">5 秒后自动关闭</div>
+    <button id="closeAlertBtn" onclick="closeFullscreenAlert()">好的，收到</button>
   </div>
+</div>
 
-  <script>
-    // 初始化日期为今天
-    const now = new Date();
-    document.getElementById('remindDate').valueAsDate = now;
-    document.getElementById('remindTime').value = '09:00';
+<script>
+  // 初始化日期为今天
+  const now = new Date();
+  document.getElementById('remindDate').valueAsDate = now;
+  document.getElementById('remindTime').value = '09:00';
 
-    let notes = [];
-    try {
-      const saved = localStorage.getItem('myNotesPro');
-      notes = saved ? JSON.parse(saved) : [];
-    } catch (e) {
-      console.warn('本地数据损坏，已重置');
-      notes = [];
+  let notes = [];
+  try {
+    const saved = localStorage.getItem('myNotesPro');
+    notes = saved ? JSON.parse(saved) : [];
+    notes.forEach(note => {
+      if (!note.createdAt) note.createdAt = new Date().toISOString();
+    });
+  } catch (e) {
+    console.warn('本地数据损坏，已重置');
+    notes = [];
+  }
+
+  let activeAlarms = new Map();
+  let isAlertActive = false;
+  let alertAudioInterval = null;
+  let audioContext = null;
+  const originalTitle = document.title;
+
+  if (Notification.permission === 'default') {
+    Notification.requestPermission().catch(() => {});
+  }
+
+  function saveNotes() {
+    localStorage.setItem('myNotesPro', JSON.stringify(notes));
+  }
+
+  function formatDateTime(isoString) {
+    if (!isoString) return '';
+    const date = new Date(isoString);
+    return date.toLocaleString('zh-CN', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false
+    }).replace(/\//g, '-');
+  }
+
+  function formatFullDateTime(isoString) {
+    if (!isoString) return '';
+    const date = new Date(isoString);
+    return date.toLocaleString('zh-CN', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false
+    }).replace(/\//g, '-');
+  }
+
+  function addNote(event) {
+    if (event && !(event.ctrlKey && event.key === 'Enter')) return;
+
+    const text = document.getElementById('newNote').value.trim();
+    const remindDate = document.getElementById('remindDate').value;
+    const remindTime = document.getElementById('remindTime').value;
+    const priority = document.getElementById('priority').value;
+
+    if (!text) {
+      alert('请输入内容！');
+      return;
     }
 
-    let activeAlarms = new Map();
-    let currentFilter = 'all';
-    let isAlertActive = false;
-    let alertAudioInterval = null;
-    let audioContext = null;
-    const originalTitle = document.title;
+    const remindAt = remindDate && remindTime ? `${remindDate}T${remindTime}` : null;
+    const newNote = {
+      id: Date.now(),
+      text,
+      completed: false,
+      remindAt,
+      priority,
+      createdAt: new Date().toISOString(),
+      completedAt: null
+    };
 
-    // 请求通知权限（静默请求）
-    if (Notification.permission === 'default') {
-      Notification.requestPermission().catch(() => {});
-    }
+    notes.unshift(newNote);
+    saveNotes();
+    renderNotes();
+    scheduleAlarm(newNote);
 
-    // ==================== 工具函数 ====================
-    function saveNotes() {
-      try {
-        localStorage.setItem('myNotesPro', JSON.stringify(notes));
-      } catch (e) {
-        alert('⚠️ 存储空间不足，无法保存新便签！');
-        return false;
+    document.getElementById('newNote').value = '';
+  }
+
+  function deleteNote(id) {
+    notes = notes.filter(note => note.id !== id);
+    saveNotes();
+    renderNotes();
+    clearAlarm(id);
+  }
+
+  function toggleComplete(id) {
+    const note = notes.find(n => n.id === id);
+    if (note) {
+      note.completed = !note.completed;
+      if (note.completed) {
+        note.completedAt = new Date().toISOString();
+      } else {
+        note.completedAt = null;
       }
+      saveNotes();
       renderNotes();
-      scheduleAlarms();
-      return true;
+      if (note.completed) {
+        clearAlarm(id);
+      } else {
+        scheduleAlarm(note);
+      }
     }
+  }
 
-    function formatDateTime(dateStr, timeStr) {
-      if (!dateStr || !timeStr) return null;
-      const dt = new Date(`${dateStr}T${timeStr}`);
-      return isNaN(dt.getTime()) ? null : dt;
-    }
+  function clearCompletedNotes() {
+    if (!confirm('确定删除所有已完成的便签？此操作不可恢复。')) return;
+    notes = notes.filter(note => !note.completed);
+    saveNotes();
+    renderNotes();
+  }
 
-    function humanizeTime(date) {
-      const now = new Date();
-      const diff = date - now;
-      const dayDiff = Math.floor(diff / (1000 * 60 * 60 * 24));
+  function renderNotes() {
+    const container = document.getElementById('notesContainer');
+    container.innerHTML = '';
+
+    notes.forEach(note => {
+      const card = document.createElement('div');
+      card.className = `note-card ${note.completed ? 'completed' : ''}`;
       
-      if (dayDiff === 0) return `今天 ${date.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}`;
-      if (dayDiff === 1) return `明天 ${date.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}`;
-      return date.toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
-    }
+      const priorityClass = 
+        note.priority === 'high' ? 'priority-high' :
+        note.priority === 'medium' ? 'priority-medium' : 'priority-low';
 
-    // ==================== 便签操作 ====================
-    function addNote() {
-      const text = document.getElementById('newNote').value.trim();
-      const date = document.getElementById('remindDate').value;
-      const time = document.getElementById('remindTime').value;
-      const priority = document.getElementById('priority').value;
-      const tag = document.getElementById('tag').value;
+      const priorityDot = `<div class="priority-indicator ${priorityClass}"></div>`;
 
-      if (!text) {
-        alert('请输入便签内容！');
-        return;
+      const createdAtStr = formatFullDateTime(note.createdAt);
+      const completedAtStr = note.completedAt ? formatFullDateTime(note.completedAt) : '';
+
+      let metaHtml = `<div>创建于：${createdAtStr}</div>`;
+      if (completedAtStr) {
+        metaHtml += `<div>完成于：${completedAtStr}</div>`;
       }
-
-      const remindAt = formatDateTime(date, time);
-      if (remindAt && remindAt <= new Date()) {
-        alert('提醒时间不能是过去时间！');
-        return;
-      }
-
-      notes.push({
-        text,
-        remindAt: remindAt ? remindAt.toISOString() : null,
-        completed: false,
-        priority,
-        tag,
-        alerted: false
-      });
-
-      if (!saveNotes()) return;
-
-      document.getElementById('newNote').value = '';
-      document.getElementById('remindDate').valueAsDate = new Date();
-      document.getElementById('remindTime').value = '';
-      document.getElementById('priority').value = 'medium';
-      document.getElementById('tag').value = '';
-    }
-
-    function toggleComplete(index) {
-      notes[index].completed = !notes[index].completed;
-      saveNotes();
-    }
-
-    function deleteNote(index) {
-      if (confirm('确定删除这条便签？')) {
-        notes.splice(index, 1);
-        saveNotes();
-      }
-    }
-
-    function editNote(index) {
-      const note = notes[index];
-      const newText = prompt('编辑内容：', note.text);
-      if (newText === null) return;
-
-      const newPriority = prompt('优先级（high/medium/low）：', note.priority) || 'medium';
-      const newTag = prompt('标签（如 work/study/personal/urgent）：', note.tag) || '';
-
-      let newRemindAt = null;
       if (note.remindAt) {
-        const oldDate = new Date(note.remindAt);
-        const updatedDate = prompt('提醒日期（YYYY-MM-DD，留空则取消）：', oldDate.toISOString().split('T')[0]) || '';
-        const updatedTime = prompt('提醒时间（HH:MM，留空则取消）：', oldDate.toTimeString().slice(0,5)) || '';
-        if (updatedDate && updatedTime) {
-          const dt = formatDateTime(updatedDate, updatedTime);
-          if (dt && dt > new Date()) newRemindAt = dt.toISOString();
-        }
+        metaHtml += `<div>提醒：${formatDateTime(note.remindAt)}</div>`;
       }
 
-      notes[index] = { 
-        text: newText.trim(), 
-        remindAt: newRemindAt,
-        completed: note.completed,
-        priority: ['high','medium','low'].includes(newPriority) ? newPriority : 'medium',
-        tag: newTag,
-        alerted: note.alerted
-      };
-      saveNotes();
+      card.innerHTML = `
+        <button class="delete-btn" onclick="event.stopPropagation(); deleteNote(${note.id})">×</button>
+        <div class="note-header">
+          ${priorityDot}
+        </div>
+        <div class="note-text">${note.text}</div>
+        <div class="note-meta">
+          ${metaHtml}
+        </div>
+      `;
+      card.addEventListener('click', () => toggleComplete(note.id));
+      container.appendChild(card);
+    });
+  }
+
+  function scheduleAlarms() {
+    notes.forEach(note => {
+      if (!note.completed && note.remindAt) {
+        scheduleAlarm(note);
+      }
+    });
+  }
+
+  function scheduleAlarm(note) {
+    if (note.completed || !note.remindAt) return;
+    const remindTime = new Date(note.remindAt).getTime();
+    const now = Date.now();
+    if (remindTime <= now) return;
+    const delay = remindTime - now;
+    const timeoutId = setTimeout(() => showFullscreenAlert(note), delay);
+    activeAlarms.set(note.id, timeoutId);
+  }
+
+  function clearAlarm(id) {
+    const timeoutId = activeAlarms.get(id);
+    if (timeoutId) {
+      clearTimeout(timeoutId);
+      activeAlarms.delete(id);
+    }
+  }
+
+  function showFullscreenAlert(note) {
+    if (isAlertActive) return;
+    isAlertActive = true;
+
+    document.getElementById('alertMessage').textContent = note.text;
+    document.getElementById('alertMeta').textContent = `优先级：${{low:'低', medium:'中', high:'高'}[note.priority]}`;
+
+    document.getElementById('fullscreenAlert').style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+
+    playBeep();
+
+    if (Notification.permission === 'granted') {
+      new Notification('⏰ 便签提醒', { body: note.text });
     }
 
-    // 新增：一键清除已完成
-    function clearCompletedNotes() {
-      const completedCount = notes.filter(note => note.completed).length;
-      if (completedCount === 0) {
-        alert('没有已完成的便签可清理。');
-        return;
+    let blinkCount = 0;
+    const blinkInterval = setInterval(() => {
+      document.title = blinkCount % 2 === 0 ? '❗ 有提醒！' : originalTitle;
+      blinkCount++;
+      if (blinkCount > 10) clearInterval(blinkInterval);
+    }, 500);
+
+    let countdown = 5;
+    const countdownEl = document.getElementById('alertCountdown');
+    const countdownInterval = setInterval(() => {
+      countdown--;
+      countdownEl.textContent = `${countdown} 秒后自动关闭`;
+      if (countdown <= 0) {
+        closeFullscreenAlert();
+        clearInterval(countdownInterval);
       }
+    }, 1000);
+  }
 
-      if (confirm(`确定要删除 ${completedCount} 条已完成的便签吗？此操作不可恢复！`)) {
-        notes = notes.filter(note => !note.completed);
-        saveNotes(); // 自动保存并重绘
-      }
-    }
+  function closeFullscreenAlert() {
+    document.getElementById('fullscreenAlert').style.display = 'none';
+    document.body.style.overflow = '';
+    document.title = originalTitle;
+    isAlertActive = false;
+    stopBeep();
+  }
 
-    // ==================== 强提醒系统 ====================
-    function playAlarmSoundLoop() {
-      if (!audioContext) {
-        audioContext = new (window.AudioContext || window.webkitAudioContext)();
-      }
-      const beep = () => {
-        try {
-          const osc = audioContext.createOscillator();
-          const gain = audioContext.createGain();
-          osc.type = 'sine';
-          osc.frequency.value = 800;
-          gain.gain.value = 0.12;
-          osc.connect(gain);
-          gain.connect(audioContext.destination);
-          osc.start();
-          setTimeout(() => {
-            gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.5);
-            setTimeout(() => osc.stop(), 500);
-          }, 50);
-        } catch (e) { console.warn("音频失败"); }
-      };
+  function playBeep() {
+    if (typeof AudioContext !== 'undefined' || typeof webkitAudioContext !== 'undefined') {
+      audioContext = audioContext || new (window.AudioContext || window.webkitAudioContext)();
+      const oscillator = audioContext.createOscillator();
+      const gainNode = audioContext.createGain();
+      oscillator.connect(gainNode);
+      gainNode.connect(audioContext.destination);
+      oscillator.frequency.value = 800;
+      oscillator.type = 'sine';
+      gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+      oscillator.start(audioContext.currentTime);
+      oscillator.stop(audioContext.currentTime + 0.5);
 
-      beep();
-      alertAudioInterval = setInterval(beep, 1500);
-    }
-
-    function startTitleBlink(noteText) {
-      let blink = true;
-      const blinkInterval = setInterval(() => {
-        if (!isAlertActive) {
-          clearInterval(blinkInterval);
-          document.title = originalTitle;
+      let count = 0;
+      alertAudioInterval = setInterval(() => {
+        if (count >= 5 || !isAlertActive) {
+          stopBeep();
           return;
         }
-        document.title = blink ? `❗ ${noteText.substring(0, 20)}...` : originalTitle;
-        blink = !blink;
-      }, 900);
-    }
-
-    function showPersistentAlert(note) {
-      isAlertActive = true;
-      
-      // 桌面通知（合并多条）
-      if (Notification.permission === 'granted') {
-        new Notification('📌【强提醒】请立即处理！', {
-          body: note.text,
-          icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">📌</text></svg>'
-        }).onclick = () => window.focus();
-      }
-
-      playAlarmSoundLoop();
-      startTitleBlink(note.text);
-
-      const handleVisibilityChange = () => {
-        if (document.visibilityState === 'visible' && isAlertActive) {
-          showFullscreenAlert(note);
-        }
-      };
-      document.addEventListener('visibilitychange', handleVisibilityChange, { once: true });
-
-      const handleClick = () => {
-        if (isAlertActive) showFullscreenAlert(note);
-      };
-      document.addEventListener('click', handleClick, { once: true });
-    }
-
-    function showFullscreenAlert(note) {
-      document.getElementById('alertMessage').textContent = note.text;
-      document.getElementById('alertMeta').textContent = note.tag ? `#${note.tag}` : '';
-      document.getElementById('alertTitle').textContent = '⏰ 重要提醒！';
-      document.getElementById('alertTitle').style.color = note.priority === 'high' ? '#ef4444' : '#f59e0b';
-      document.getElementById('fullscreenAlert').style.display = 'flex';
-
-      let count = 5;
-      const cd = document.getElementById('alertCountdown');
-      cd.textContent = `${count} 秒后自动关闭`;
-      clearInterval(window.countdownInterval);
-      window.countdownInterval = setInterval(() => {
-        count--;
-        if (count <= 0) closeFullscreenAlert();
-        else cd.textContent = `${count} 秒后自动关闭`;
+        const osc = audioContext.createOscillator();
+        const gn = audioContext.createGain();
+        osc.connect(gn);
+        gn.connect(audioContext.destination);
+        osc.frequency.value = 800;
+        osc.type = 'sine';
+        gn.gain.setValueAtTime(0.3, audioContext.currentTime);
+        gn.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+        osc.start(audioContext.currentTime);
+        osc.stop(audioContext.currentTime + 0.5);
+        count++;
       }, 1000);
     }
+  }
 
-    function closeFullscreenAlert() {
-      document.getElementById('fullscreenAlert').style.display = 'none';
-      clearInterval(window.countdownInterval);
-      isAlertActive = false;
-      if (alertAudioInterval) clearInterval(alertAudioInterval);
-      document.title = originalTitle;
+  function stopBeep() {
+    if (alertAudioInterval) {
+      clearInterval(alertAudioInterval);
+      alertAudioInterval = null;
     }
+  }
 
-    function triggerAlarm(note) {
-      if (isAlertActive) return;
-      showPersistentAlert(note);
+  document.addEventListener('keydown', function(event) {
+    if (event.ctrlKey && event.key === 'Enter') {
+      addNote(event);
     }
+  });
 
-    // ==================== 调度与渲染 ====================
-    function scheduleAlarms() {
-      activeAlarms.forEach(id => clearTimeout(id));
-      activeAlarms.clear();
-
-      const now = new Date();
-      notes.forEach((note, index) => {
-        if (!note.completed && note.remindAt && !note.alerted) {
-          const remindTime = new Date(note.remindAt);
-          const delay = remindTime - now;
-          if (delay > 0 && delay < 7 * 24 * 60 * 60 * 1000) {
-            const timeoutId = setTimeout(() => {
-              note.alerted = true; // 标记已提醒，防止重复
-              triggerAlarm(note);
-            }, delay);
-            activeAlarms.set(index, timeoutId);
-          }
-        }
-      });
-    }
-
-    function filterNotes() {
-      if (currentFilter === 'all') return notes;
-      if (currentFilter === 'urgent') {
-        return notes.filter(note => note.priority === 'high' || note.tag === 'urgent');
-      }
-      return notes.filter(note => note.tag === currentFilter);
-    }
-
-    function renderNotes() {
-      const filtered = filterNotes();
-      const container = document.getElementById('notesContainer');
-
-      const sorted = [...filtered].sort((a, b) => {
-        if (a.completed && !b.completed) return 1;
-        if (!a.completed && b.completed) return -1;
-        if (!a.completed && !b.completed) {
-          const prioA = { high: 3, medium: 2, low: 1 }[a.priority] || 1;
-          const prioB = { high: 3, medium: 2, low: 1 }[b.priority] || 1;
-          if (prioA !== prioB) return prioB - prioA;
-          if (a.remindAt && b.remindAt) return new Date(a.remindAt) - new Date(b.remindAt);
-          if (a.remindAt) return -1;
-          if (b.remindAt) return 1;
-        }
-        return 0;
-      });
-
-      if (sorted.length === 0) {
-        container.innerHTML = '<div class="empty">暂无便签，快添加一个吧！</div>';
-        return;
-      }
-
-      container.innerHTML = '';
-      sorted.forEach((note, idx) => {
-        const originalIndex = notes.indexOf(note);
-        const noteEl = document.createElement('div');
-        noteEl.className = `note ${note.completed ? 'completed' : ''}`;
-        noteEl.onclick = (e) => {
-          if (!e.target.closest('.edit-btn') && !e.target.closest('.del-btn')) {
-            toggleComplete(originalIndex);
-          }
-        };
-        
-        let timeInfo = '';
-        if (note.remindAt && !note.completed) {
-          timeInfo = `<div class="note-time">${humanizeTime(new Date(note.remindAt))}</div>`;
-        }
-
-        let tagInfo = note.tag ? `<span class="note-tag">#${note.tag}</span>` : '';
-
-        noteEl.innerHTML = `
-          <div class="note-checkbox ${note.completed ? 'checked' : ''}"></div>
-          <div class="priority-badge priority-${note.priority}"></div>
-          <div class="note-content">${note.text.replace(/\n/g, '<br>')}</div>
-          <div class="note-meta">
-            ${tagInfo}
-            ${timeInfo}
-          </div>
-          <div class="note-actions">
-            <button class="edit-btn" onclick="event.stopPropagation(); editNote(${originalIndex})">✏</button>
-            <button class="del-btn" onclick="event.stopPropagation(); deleteNote(${originalIndex})">×</button>
-          </div>
-        `;
-        container.appendChild(noteEl);
-      });
-    }
-
-    // ==================== 事件绑定 ====================
-    document.querySelectorAll('.filter-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        currentFilter = btn.dataset.filter;
-        renderNotes();
-      });
-    });
-
-    document.getElementById('newNote').addEventListener('keydown', (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') addNote();
-    });
-
-    // 初始化
+  window.addEventListener('load', () => {
     renderNotes();
     scheduleAlarms();
-  </script>
+  });
+
+  window.addEventListener('beforeunload', () => {
+    activeAlarms.forEach(id => clearTimeout(id));
+  });
+</script>
 
 </body>
 </html>
